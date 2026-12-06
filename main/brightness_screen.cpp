@@ -51,6 +51,14 @@ void applyBrightness(int percent)
     bsp_display_brightness_set(percent);
 }
 
+// Returns the brightness (in percent) that is currently set.
+// Used by other screens (for example the flashlight) to remember the value
+// before they change it, and to restore it later.
+int getBrightness()
+{
+    return currentBrightness;
+}
+
 lv_obj_t *createBrightnessScreen()
 {
     lv_obj_t *screen = lv_obj_create(nullptr);

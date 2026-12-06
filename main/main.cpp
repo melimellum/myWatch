@@ -2,6 +2,11 @@
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "screen_saver.h"
+#include "alarm_store.h"
+#include "alarm_ring_screen.h"
+#include "buzzer.h"
+#include "raise_to_wake.h"
 
 #include "rtc.h"
 #include "clock_screen_one.h"
@@ -85,11 +90,20 @@ static void clockTask(void *)
                 if (bsp_display_lock(LOCK_TIMEOUT_MS))
                 {
                     updateClockScreen(&time);
+                    // Check the alarms here, while the display lock is held:
+                    // the alarm data and the screens are protected by that lock.
+                    int fired = alarmsCheck(&time);
+                    if (fired >= 0)
+                    {
+                        alarmRingTrigger(fired);
+                    }
                     bsp_display_unlock();
 
                     lastSecond = time.seconds;
                 }
             }
+
+            
         }
 
         vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(CLOCK_POLL_MS));
@@ -101,6 +115,9 @@ extern "C" void app_main(void)
     bsp_display_start();
     applyBrightness(DISPLAY_BRIGHTNESS); 
 
+    alarmsInit();   // load the saved alarms from flash
+    buzzerInit();   // prepare the buzzer
+
     esp_err_t err = setupRTC();
     if (err != ESP_OK)
     {
@@ -109,10 +126,17 @@ extern "C" void app_main(void)
 
     bsp_display_lock(0);
     navigationInit();
+    bsp_display_lock(0);
+    navigationInit();
+    screenSaverInit();
+    bsp_display_unlock();
     bsp_display_unlock();
 
     BaseType_t ok = xTaskCreate(clockTask, "clock", TASK_STACK_BYTES,
                                 nullptr, TASK_PRIORITY, nullptr);
+
+    raiseToWakeInit();   // start raise-to-wake detection
+    
     if (ok != pdPASS)
     {
         ESP_LOGE(TAG, "Failed to create clock task");

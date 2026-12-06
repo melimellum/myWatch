@@ -10,6 +10,15 @@ enum class ScreenId : uint8_t
     Brightness,
     Apps,
     Stopwatch,
+    Timer,
+    Flashlight,
+    SetTime,
+    EditTime,
+    EditDate,
+    Alarms,
+    EditAlarm,
+    AlarmRing,
+    Game2048,
     Count,          
     None = 0xFF     
 };

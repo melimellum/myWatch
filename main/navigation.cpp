@@ -5,6 +5,15 @@
 #include "brightness_screen.h"
 #include "apps_screen.h"
 #include "stopwatch_screen.h"
+#include "timer_screen.h"
+#include "flashlight_screen.h"
+#include "set_time_screen.h"
+#include "edit_time_screen.h"
+#include "edit_date_screen.h"
+#include "alarms_screen.h"
+#include "edit_alarm_screen.h"
+#include "alarm_ring_screen.h"
+#include "game2048_screen.h"
 
 namespace
 {
@@ -27,6 +36,15 @@ namespace
         /* Brightness */ { createBrightnessScreen, ScreenId::None,     ScreenId::Settings, ScreenId::None, ScreenId::None,  nullptr },
         /* Apps       */ { createAppsScreen,       ScreenId::None,     ScreenId::None,     ScreenId::None, ScreenId::Clock, nullptr },
         /* Stopwatch  */ { createStopwatchScreen,  ScreenId::None,     ScreenId::Apps,     ScreenId::None, ScreenId::None,  nullptr },
+        /* Timer      */ { createTimerScreen,      ScreenId::None,     ScreenId::Apps,     ScreenId::None, ScreenId::None,  nullptr },
+        /* Flashlight */ { createFlashlightScreen, ScreenId::None,     ScreenId::Apps,     ScreenId::None, ScreenId::None,  nullptr },
+        /* SetTime    */ { createSetTimeScreen,    ScreenId::None,     ScreenId::Settings, ScreenId::None, ScreenId::None,  nullptr },
+        /* EditTime   */ { createEditTimeScreen,   ScreenId::None,     ScreenId::SetTime,  ScreenId::None, ScreenId::None,  nullptr },
+        /* EditDate   */ { createEditDateScreen,   ScreenId::None,     ScreenId::SetTime,  ScreenId::None, ScreenId::None,  nullptr },
+        /* Alarms     */ { createAlarmsScreen,     ScreenId::None,     ScreenId::Apps,     ScreenId::None, ScreenId::None,  nullptr },
+        /* EditAlarm  */ { createEditAlarmScreen,  ScreenId::None,     ScreenId::Alarms,   ScreenId::None, ScreenId::None,  nullptr },
+        /* AlarmRing  */ { createAlarmRingScreen,  ScreenId::None,     ScreenId::None,     ScreenId::None, ScreenId::None,  nullptr },
+        /* Game2048   */ { createGame2048Screen,   ScreenId::None,     ScreenId::None,     ScreenId::None, ScreenId::None,  nullptr },
     };
 
     static_assert(sizeof(screens) / sizeof(screens[0]) == static_cast<size_t>(ScreenId::Count),

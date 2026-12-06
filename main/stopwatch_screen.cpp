@@ -1,4 +1,5 @@
 #include "stopwatch_screen.h"
+#include "screen_saver.h"
 
 #include <stdio.h>
 #include "esp_timer.h"
@@ -25,6 +26,7 @@ namespace
     bool    running       = false;
     int64_t startUs       = 0;   
     int64_t accumulatedUs = 0;   
+    bool screenVisible = false;
 
     lv_obj_t   *minSecLabel = nullptr;
     lv_obj_t   *centiLabel  = nullptr;
@@ -80,6 +82,13 @@ namespace
         lv_obj_set_style_text_color(startLabel, lv_color_hex(color), 0);
     }
 
+    // The screen stays on only while the stopwatch is counting AND the user is
+    // looking at this screen. On other screens it dims as usual.
+    void updateKeepAwake()
+    {
+        screenSaverKeepAwake(KeepAwakeSource::Stopwatch, running && screenVisible);
+    }
+
     void onTimer(lv_timer_t *)
     {
         refresh();
@@ -102,6 +111,7 @@ namespace
 
         updateStartButton();
         refresh();
+        updateKeepAwake();
     }
 
     void onResetClicked(lv_event_t *)
@@ -113,20 +123,28 @@ namespace
         lastMinSec = lastCenti = -1;
         updateStartButton();
         refresh();
+        updateKeepAwake();
     }
 
     void onScreenLoaded(lv_event_t *)
     {
+        screenVisible = true;
         refresh();
+
         if (running)
         {
             lv_timer_resume(updateTimer);
         }
+
+        updateKeepAwake();
     }
 
     void onScreenUnloaded(lv_event_t *)
     {
+        screenVisible = false;
         lv_timer_pause(updateTimer);
+
+        updateKeepAwake();
     }
 
     lv_obj_t *createButton(lv_obj_t *parent, const char *text,
